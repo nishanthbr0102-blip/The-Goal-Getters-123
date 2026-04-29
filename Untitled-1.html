@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Complaint System</title>
+
+<style>
+body{
+  font-family:Arial;
+  margin:0;
+  background:linear-gradient(135deg,#74ebd5,#9face6);
+}
+
+nav{
+  background:#222;
+  padding:10px;
+}
+
+nav button{
+  padding:10px;
+  border:none;
+  cursor:pointer;
+  color:white;
+  background:#444;
+  border-radius:5px;
+  margin-right:5px;
+}
+
+section{display:none;padding:20px;}
+.active{display:block;}
+
+.container{
+  max-width:650px;
+  margin:auto;
+  background:white;
+  padding:20px;
+  border-radius:10px;
+}
+
+input,select,textarea{
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+}
+
+.btn{
+  width:100%;
+  padding:10px;
+  border:none;
+  cursor:pointer;
+}
+
+.login{background:green;color:white;}
+.admin{background:purple;color:white;}
+.logout{background:red;color:white;}
+
+.complaint{
+  background:#f1f1f1;
+  padding:10px;
+  margin-top:10px;
+  border-left:5px solid blue;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('studentLogin')">Student Login</button>
+<button onclick="show('adminLogin')">Admin Login</button>
+</nav>
+
+<!-- HOME -->
+<section id="home" class="active">
+<div class="container">
+<h2>College Complaint System</h2>
+<p>Separate login system for student & admin</p>
+</div>
+</section>
+
+<!-- STUDENT LOGIN -->
+<section id="studentLogin">
+<div class="container">
+<h2>Student Login</h2>
+
+<input id="suser" placeholder="Username">
+<input id="spass" type="password" placeholder="Password">
+
+<button class="btn login" onclick="studentLogin()">Login</button>
+</div>
+</section>
+
+<!-- ADMIN LOGIN -->
+<section id="adminLogin">
+<div class="container">
+<h2>Admin Login</h2>
+
+<input id="auser" placeholder="Admin Username">
+<input id="apass" type="password" placeholder="Password">
+
+<button class="btn admin" onclick="adminLogin()">Login</button>
+</div>
+</section>
+
+<!-- STUDENT PANEL -->
+<section id="studentPanel">
+<div class="container">
+<h2>Student Panel</h2>
+
+<input id="name" placeholder="Name">
+<input id="dept" placeholder="Department">
+<input id="year" placeholder="Year">
+
+<select id="cat">
+<option value="">Category</option>
+<option>Academics</option>
+<option>Hostel</option>
+<option>Transport</option>
+<option>Other</option>
+</select>
+
+<textarea id="issue" placeholder="Issue"></textarea>
+
+<button class="btn login" onclick="addComplaint()">Submit</button>
+
+<button class="btn logout" onclick="logout()">Logout</button>
+</div>
+</section>
+
+<!-- ADMIN PANEL -->
+<section id="adminPanel">
+<div class="container">
+<h2>Admin Dashboard</h2>
+
+<button class="btn logout" onclick="logout()">Logout</button>
+
+<h3>Complaints (Admin Only)</h3>
+<div id="list"></div>
+</div>
+</section>
+
+<script>
+
+let data=[]
+
+function show(id){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"))
+document.getElementById(id).classList.add("active")
+}
+
+function studentLogin(){
+let u=document.getElementById("suser").value
+let p=document.getElementById("spass").value
+
+if(u=="student" && p=="1234"){
+show("studentPanel")
+}
+else{
+alert("Invalid student login")
+}
+}
+
+function adminLogin(){
+let u=document.getElementById("auser").value
+let p=document.getElementById("apass").value
+
+if(u=="admin" && p=="admin123"){
+show("adminPanel")
+render()
+}
+else{
+alert("Invalid admin login")
+}
+}
+
+function addComplaint(){
+
+let n=document.getElementById("name").value
+let d=document.getElementById("dept").value
+let y=document.getElementById("year").value
+let c=document.getElementById("cat").value
+let i=document.getElementById("issue").value
+
+if(!n||!d||!y||!c||!i){
+alert("Fill all fields")
+return
+}
+
+data.push({
+name:n,
+dept:d,
+year:y,
+cat:c,
+issue:i
+})
+
+alert("Complaint submitted")
+show("home")
+}
+
+function render(){
+
+let l=document.getElementById("list")
+l.innerHTML=""
+
+data.forEach(x=>{
+
+let d=document.createElement("div")
+d.className="complaint"
+
+d.innerHTML=`
+<b>Name:</b> ${x.name}<br>
+<b>Dept:</b> ${x.dept}<br>
+<b>Year:</b> ${x.year}<br>
+<b>Category:</b> ${x.cat}<br>
+<b>Issue:</b> ${x.issue}
+`
+
+l.appendChild(d)
+})
+}
+
+function logout(){
+show("home")
+}
+
+</script>
+
+</body>
+</html>
+<!-- HOME PAGE -->
+<section id="home" class="active">
+<div class="container" style="text-align:center">
+
+  <h1 style="color:#2c3e50; margin-bottom:10px;">
+    KSR College of Engineering
+    <img src="image.jpg">
+  </h1>
+  <h3 style="color:#555;">
+    Tiruchengode
+  </h3>
+
+  <hr>
+
+  <p style="font-size:18px;">
+    Welcome to the Official Student Complaint Management System
+  </p>
+
+  <p style="color:#777;">
+    Submit and track your complaints easily.  
+    Admin will review and resolve issues.
+  </p>
+
+  <div style="margin-top:20px;">
+    <button onclick="show('studentLogin')" class="btn login">Student Login</button>
+    <button onclick="show('adminLogin')" class="btn admin">Admin Login</button>
+  </div>
+
+</div>
+</section>
+<textarea id="complaint"></textarea>
+<button onclick="submitComplaint()">Submit</button>
+
+<script>
+function submitComplaint() {
+    let text = document.getElementById("complaint").value;
+
+    let complaints = JSON.parse(localStorage.getItem("complaints")) || [];
+
+    complaints.push({
+        id: Date.now(),
+        text: text,
+        reply: "",
+        status: "Pending"
+    });
+
+    localStorage.setItem("complaints", JSON.stringify(complaints));
+
+    alert("Complaint submitted!");
+}
+</script>
+<div id="adminPanel"></div>
+
+<script>
+function loadComplaints() {
+    let complaints = JSON.parse(localStorage.getItem("complaints")) || [];
+
+    let html = "";
+
+    complaints.forEach((c, index) => {
+        html += `
+            <div style="border:1px solid #ccc; padding:10px; margin:10px;">
+                <p><b>Complaint:</b> ${c.text}</p>
+
+                <p><b>Reply:</b> ${c.reply || "No reply yet"}</p>
+
+                <textarea id="reply-${index}" placeholder="Write reply"></textarea>
+
+                <button onclick="sendReply(${index})">Reply</button>
+            </div>
+        `;
+    });
+
+    document.getElementById("adminPanel").innerHTML = html;
+}
+
+function sendReply(index) {
+    let complaints = JSON.parse(localStorage.getItem("complaints"));
+
+    let replyText = document.getElementById("reply-" + index).value;
+
+    complaints[index].reply = replyText;
+    complaints[index].status = "Replied";
+
+    localStorage.setItem("complaints", JSON.stringify(complaints));
+
+    alert("Reply sent!");
+    loadComplaints();
+}
+
+loadComplaints();
+</script>
